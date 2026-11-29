@@ -472,9 +472,9 @@
 
     <string name="chat_notice_voice_mic">Sprache braucht das Mikrofon. Erlaube es in den Android-Einstellungen.</string>
     <string name="chat_notice_dictation_mic">Diktieren braucht das Mikrofon. Erlaube es in den Android-Einstellungen.</string>
-    <string name="chat_notice_no_desktop_voice">Sprachchat gibt es auf dem Desktop noch nicht.</string>
-    <string name="chat_notice_no_desktop_dictation">Diktieren gibt es auf dem Desktop noch nicht.</string>
-    <string name="chat_notice_voice_needs_ffmpeg">Der Sprachchat braucht ffmpeg unter /usr/bin/ffmpeg, um seine Antworten zu sprechen. Installiere es und starte den Sprachchat dann erneut.</string>
+    <string name="chat_notice_no_desktop_voice">Sprachchat gibt es auf macOS noch nicht.</string>
+    <string name="chat_notice_no_desktop_dictation">Diktieren gibt es auf macOS noch nicht.</string>
+    <string name="chat_notice_voice_needs_ffmpeg">Der Sprachchat braucht ffmpeg im PATH, um seine Antworten zu sprechen (unter Linux im PATH oder unter /usr/bin/ffmpeg). Installiere es und starte Kyllene dann neu.</string>
     <string name="chat_notice_nothing_waiting">Nichts wartet</string>
     <string name="chat_notice_adopted">%1$s adoptiert</string>
     <string name="chat_notice_prompt_not_sent">Der Prompt wurde nicht gesendet: Kyllene hat das Gateway nicht erreicht. Er steht im Eingabefeld.</string>
@@ -504,6 +504,7 @@
     <string name="chat_react_acknowledge">Verstanden</string>
     <string name="chat_react_continue">Fortfahren</string>
     <string name="chat_react_verify">Überprüfen</string>
+    <string name="chat_agent_reaction">Der Agent hat mit %1$s reagiert</string>
     <string name="chat_react_explain">Erklären</string>
     <string name="chat_reply_more">Mehr</string>
     <string name="chat_message_actions">Aktionen für die Nachricht</string>

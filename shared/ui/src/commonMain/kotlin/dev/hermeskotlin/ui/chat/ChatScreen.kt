@@ -26,6 +26,7 @@ import dev.hermeskotlin.ui.windowControlsHeight
 import dev.hermeskotlin.ui.isDesktop
 import dev.hermeskotlin.ui.frostedPanel
 import dev.hermeskotlin.ui.stepChat
+import dev.hermeskotlin.core.chat.SendOutcome
 import dev.hermeskotlin.core.chat.ChatSession
 import dev.hermeskotlin.core.phone.AgentScreens
 import dev.hermeskotlin.core.phone.desktopAgentScreenChat
@@ -556,7 +557,7 @@ fun ChatScreen(
                 ChatRequest.OpenCheckpoints -> checkpointsOpen = true
                 // The goal may have been cleared since the menu offered it; an empty sheet would stay up.
                 ChatRequest.OpenControl -> controlOpen = viewModel.state.value.control != null
-                // `/voice` and the like on the desktop, which has no voice yet: say so, as a silent no-op reads as broken.
+                // `/voice` and the like where the desktop has no native audio (macOS): say so, as a silent no-op reads as broken.
                 // A voice chat answers aloud, so it also needs spoken replies; a call and dictation don't.
                 ChatRequest.StartVoice -> when {
                     hasSpeechPlayback -> startVoiceChat(false)
@@ -608,6 +609,14 @@ fun ChatScreen(
     val imagePaste = if (ownsTranscript && connected && keysEnabled && !dialogOpen && editing == null &&
         attachments.size < OutgoingAttachment.MAX_COUNT
     ) attachmentPicker.imagePasteModifier { read -> viewModel.pasteImages(target, read) } else Modifier
+    // One per chat, so a streamed reply doesn't redraw every card; a tap is checked against the transcript last drawn.
+    val drawnState by rememberUpdatedState(state)
+    val cardChat = transcript.session?.takeIf { ownsTranscript }
+    val onCardAnswer = remember(viewModel, cardChat) {
+        cardChat?.let { chat ->
+            { text: String, onResult: (SendOutcome) -> Unit -> viewModel.sendCardAnswer(chat, drawnState, text, onResult) }
+        }
+    }
     Box(Modifier.fillMaxSize().onSizeChanged { paneWidth = with(density) { it.width.toDp() } }) {
     CompositionLocalProvider(
         LocalModelPillBounds provides modelPillBounds,
@@ -662,6 +671,7 @@ fun ChatScreen(
         placeholder = stringResource(remember(target.copy(cwd = null, draft = null)) { (if (target.storedSessionId == null) NEW_CHAT_PROMPTS else FOLLOW_UP_PROMPTS).random() }),
         notice = notice,
         actions = viewModel,
+        onCardAnswer = onCardAnswer,
         widgetFiles = transcript.widgetFiles,
         editing = editing,
         // Only for the chat it was taken for, not one the screen moved on to (a branch, a fresh start).
@@ -835,6 +845,7 @@ internal fun ChatView(
     placeholder: String,
     notice: String?,
     actions: ChatActions,
+    onCardAnswer: ((String, (SendOutcome) -> Unit) -> Unit)? = null,
     widgetFiles: WidgetFiles? = null,
     /** The prompt being edited in the composer, whose send replaces it. */
     editing: String? = null,
@@ -1169,7 +1180,7 @@ internal fun ChatView(
                                     ScreenViews.of(state.messages, views)
                                 }
                             },
-                            LocalAgentScreenSend provides actions::sendPrompt,
+                            LocalAgentScreenSend provides onCardAnswer,
                             LocalCommentHost provides commentHost,
                         ) {
                             key(conversationKey) {
@@ -2835,62 +2846,68 @@ internal fun UserBubble(
                 val waiting = message.pending || message.check != null
                 val onBubble = Theme[colors][if (waiting) textSecondary else onUserBubble]
                 // A prompt whose delivery is in doubt is marked beside it, on the side away from the edge.
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    message.check?.let { DeliveryMark(it) }
-                    Column(
-                        Modifier
-                            .weight(1f, fill = false)
-                            // A sent prompt glows faintly in its own color; one still on its way doesn't.
-                            .then(if (waiting) Modifier else Modifier.glow(shape, bubbleGlow(Theme[colors][userBubble])))
-                            .clip(shape)
-                            .background(Theme[colors][if (waiting) accentSoft else userBubble], shape)
-                            // The prompt being edited is outlined in the text color, which shows on the accent fill.
-                            .then(if (editing) Modifier.border(2.dp, Theme[colors][textColor], shape) else Modifier)
-                            .then(
-                                // A desktop's way to the same actions: a right-click, which leaves a drag to select
-                                // the text as it does in a reply. A phone keeps its long-press.
-                                // With part of it selected, the right-click is the selection's: Copy copies that part.
-                                if (hasMenu && isDesktop) {
-                                    Modifier.onSecondaryPress(unless = { selection.hasSelection }) { contextMenuOpen = true }
-                                } else if (hasMenu) {
-                                    Modifier.combinedClickable(
-                                        onClick = {},
-                                        onLongClick = {
-                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            menuOpen = true
-                                        },
-                                        onLongClickLabel = stringResource(Res.string.chat_message_actions),
-                                        interactionSource = null,
-                                        indication = rememberHoverIndication(onBubble),
-                                    )
-                                } else Modifier,
-                            )
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (message.attachments.isNotEmpty()) SentAttachments(message.attachments)
-                        when {
-                            review != null -> SentReviewContent(review, onBubble)
-                            // A mouse selects part of a prompt to copy, as it does a reply; a phone's long press is the menu's.
-                            // Marked in the bubble's own text color: the accent selection would vanish on the accent fill.
-                            // Its selection offers Comment, Explain and Ask aside too, as a reply's does.
-                            message.text.isNotEmpty() && isDesktop -> CompositionLocalProvider(
-                                LocalTextSelectionColors provides TextSelectionColors(handleColor = onBubble, backgroundColor = onBubble.copy(alpha = 0.32f)),
-                            ) {
-                                val source = remember(message.key, message.text) {
-                                    CommentSource(message.key, "my message that starts “${openingWords(message.text)}”")
+                val reaction = message.agentReaction?.takeUnless { waiting }
+                Box(Modifier.padding(bottom = if (reaction == null) 0.dp else 12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        message.check?.let { DeliveryMark(it) }
+                        Column(
+                            Modifier
+                                .weight(1f, fill = false)
+                                // A sent prompt glows faintly in its own color; one still on its way doesn't.
+                                .then(if (waiting) Modifier else Modifier.glow(shape, bubbleGlow(Theme[colors][userBubble])))
+                                .clip(shape)
+                                .background(Theme[colors][if (waiting) accentSoft else userBubble], shape)
+                                // The prompt being edited is outlined in the text color, which shows on the accent fill.
+                                .then(if (editing) Modifier.border(2.dp, Theme[colors][textColor], shape) else Modifier)
+                                .then(
+                                    // A desktop's way to the same actions: a right-click, which leaves a drag to select
+                                    // the text as it does in a reply. A phone keeps its long-press.
+                                    // With part of it selected, the right-click is the selection's: Copy copies that part.
+                                    if (hasMenu && isDesktop) {
+                                        Modifier.onSecondaryPress(unless = { selection.hasSelection }) { contextMenuOpen = true }
+                                    } else if (hasMenu) {
+                                        Modifier.combinedClickable(
+                                            onClick = {},
+                                            onLongClick = {
+                                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                menuOpen = true
+                                            },
+                                            onLongClickLabel = stringResource(Res.string.chat_message_actions),
+                                            interactionSource = null,
+                                            indication = rememberHoverIndication(onBubble),
+                                        )
+                                    } else Modifier,
+                                )
+                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (message.attachments.isNotEmpty()) SentAttachments(message.attachments)
+                            when {
+                                review != null -> SentReviewContent(review, onBubble)
+                                // A mouse selects part of a prompt to copy, as it does a reply; a phone's long press is the menu's.
+                                // Marked in the bubble's own text color: the accent selection would vanish on the accent fill.
+                                // Its selection offers Comment, Explain and Ask aside too, as a reply's does.
+                                message.text.isNotEmpty() && isDesktop -> CompositionLocalProvider(
+                                    LocalTextSelectionColors provides TextSelectionColors(handleColor = onBubble, backgroundColor = onBubble.copy(alpha = 0.32f)),
+                                ) {
+                                    val source = remember(message.key, message.text) {
+                                        CommentSource(message.key, "my message that starts “${openingWords(message.text)}”")
+                                    }
+                                    // What a waiting comment is about is marked, in the text color too.
+                                    CommentableSelection(source.takeIf { !message.pending }, selection) {
+                                        Text(
+                                            AnnotatedString(message.text).withHighlights(LocalTextHighlights.current, onBubble.copy(alpha = 0.24f)),
+                                            style = Theme[typography][body],
+                                            color = onBubble,
+                                        )
+                                    }
                                 }
-                                // What a waiting comment is about is marked, in the text color too.
-                                CommentableSelection(source.takeIf { !message.pending }, selection) {
-                                    Text(
-                                        AnnotatedString(message.text).withHighlights(LocalTextHighlights.current, onBubble.copy(alpha = 0.24f)),
-                                        style = Theme[typography][body],
-                                        color = onBubble,
-                                    )
-                                }
+                                message.text.isNotEmpty() -> Text(message.text, style = Theme[typography][body], color = onBubble)
                             }
-                            message.text.isNotEmpty() -> Text(message.text, style = Theme[typography][body], color = onBubble)
                         }
+                    }
+                    if (reaction != null) {
+                        AgentReactionBadge(reaction, Modifier.align(Alignment.BottomStart).offset(x = 4.dp, y = 12.dp))
                     }
                 }
             }
