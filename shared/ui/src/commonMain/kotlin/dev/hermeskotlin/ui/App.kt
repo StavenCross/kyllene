@@ -601,6 +601,10 @@ private fun Home(
 
     // The open chat, once it exists on the gateway (a new chat gets its row with the first prompt).
     val openSessionId = chatState.storedSessionId?.takeIf { route.target.storedSessionId != null || chatState.hasConversation }
+    val filesSessionId = route.target.storedSessionId ?: openSessionId
+    val filesOpen = key(route.target.gateway.gatewayUrl.value, route.target.profile, filesSessionId, route.target.nonce) {
+        rememberSaveable { mutableStateOf(false) }
+    }
 
     // The open bot's chat was started over elsewhere (Desktop, another phone): follow it to the new one,
     // as Desktop does. Never mid-turn. A chat that only moved on by compression is still this one.
@@ -1023,6 +1027,8 @@ private fun Home(
                         onOpenChat = app::openSession,
                         onSwitchProfile = app::switchProfile,
                         viewModel = chat,
+                        filesOpen = filesOpen.value,
+                        onCloseFiles = { filesOpen.value = false },
                         // Not while a page or the chat's menu covers it: typing there mustn't land in the composer.
                         keysEnabled = chatShown && !menuOpen,
                         sessionsBadge = if (alerts) sessionsBadge else SessionsBadge(),
@@ -1119,11 +1125,9 @@ private fun Home(
     // only while the sheet is up, as the palette's is: it changes on every status poll.
     val pendingShare by app.sharePicker.collectAsStateWithLifecycle()
     val shareList = if (pendingShare != null) sessions.state.collectAsStateWithLifecycle().value else null
-    val shareSeen = if (pendingShare != null) sessions.seen.collectAsStateWithLifecycle().value else null
-    val shareUnread = remember(shareList?.sessions, shareSeen) {
-        if (shareSeen == null) emptySet()
-        else shareList?.sessions.orEmpty().mapNotNull { if (shareSeen.isUnread(it)) it.id else null }.toSet()
-    }
+    val shareUnread = if (pendingShare == null) emptySet() else remember(sessions) {
+        sessions.checkedChats(sessions.state.map { it.sessions }).map { it.unread.keys }
+    }.collectAsStateWithLifecycle(emptySet()).value
     ShareTargetSheet(
         visible = pendingShare != null,
         chats = shareList?.sessions.orEmpty(),
@@ -1150,6 +1154,7 @@ private fun Home(
         onDismiss = { menuOpen = false },
         onRenamed = chat::showTitle,
         onDeleted = leaveDeleted,
+        onFiles = { filesOpen.value = true },
         onUsage = chat::openUsage,
         onProcesses = chat::openProcesses,
         onCheckpoints = chat::openCheckpoints,
