@@ -33,6 +33,8 @@
     <string name="settings_opaque_composer_detail">为聊天输入区添加不透明背景，让内容更易阅读。</string>
     <string name="settings_section_chat">对话</string>
     <string name="settings_section_voice">语音</string>
+    <string name="settings_system_calling">Android 通话控制</string>
+    <string name="settings_system_calling_detail">通过 Android Auto、Wear OS 和蓝牙耳机控制 GPT-Live 通话。</string>
     <string name="settings_section_notifications">通知</string>
     <string name="settings_section_phone">手机</string>
     <string name="settings_section_privacy">隐私</string>
@@ -60,6 +62,7 @@
     <string name="settings_pure_black_detail">深色模式下使用纯黑背景，对 OLED 屏幕更友好。</string>
     <string name="settings_glow">光晕</string>
     <string name="settings_glow_detail">每个界面顶部以及你的消息和按钮下方的柔和彩色光。关闭后，一切都是平面的。</string>
+    <string name="settings_font_family">字体</string>
     <string name="settings_text_size">文字大小</string>
     <string name="settings_text_size_detail">在手机自身字体大小的基础上调整。</string>
     <string name="text_size_small">小</string>
@@ -127,6 +130,7 @@
     <string name="settings_suggestions_install_row">在网关上安装 Next Prompt</string>
     <string name="settings_dictation">听写</string>
     <string name="settings_dictation_detail">输入框中的麦克风，用说话代替打字。关闭后，模型名称有更多空间。</string>
+    <string name="settings_dictation_language">听写语言</string>
     <string name="settings_dictate_with">听写方式</string>
     <string name="settings_dictate_device">手机的语音识别边听边写。手机没有语音识别时改用网关。</string>
     <string name="settings_dictate_gateway">在你说完后，由网关上该配置的语音转文字处理。</string>
@@ -172,7 +176,9 @@
     <string name="settings_vault">已保存的登录信息</string>
     <string name="settings_vault_detail">Hermes 用来登录网站的登录信息，保存在网关上此配置的保险库中。</string>
     <string name="settings_app_lock">应用锁</string>
-    <string name="settings_app_lock_detail">Kyllene 打开时和离开一分钟后，要求验证指纹、面容或屏幕锁。在最近任务中隐藏 Kyllene，并禁止截屏。通知中的操作仍可使用。</string>
+    <string name="settings_app_lock_detail">Kyllene 打开时和离开一分钟后，要求验证指纹、面容或屏幕锁。在最近任务中隐藏 Kyllene。通知中的操作仍可使用。</string>
+    <string name="settings_allow_screenshots">允许截屏</string>
+    <string name="settings_allow_screenshots_detail">关闭后，即使未开启应用锁，也会阻止截屏和录屏。</string>
     <string name="settings_app_lock_needs_screen_lock">请先在 Android 设置中设置屏幕锁。</string>
     <string name="settings_switch_gateway">切换或添加网关</string>
     <string name="settings_sign_out">退出登录</string>
@@ -346,6 +352,10 @@
     <string name="managed_update_restart_title">重启 Kyllene？</string>
     <string name="managed_update_restart_warning">请结束通话并保存工作。重启将关闭所有窗口，未保存的更改和附件可能会丢失。</string>
     <string name="managed_update_restart_now">立即重启</string>
+    <string name="voice_muted_by_android">已被 Android 静音</string>
+    <string name="voice_muted_in_kyllene">已在 Kyllene 中静音</string>
+    <string name="voice_error_system_activation">Android 无法激活通话。请重试。</string>
+    <string name="voice_error_system_pickup_timeout">通话连接超时，请重试。</string>
     <string name="plugin_notifications_what_desktop">它会关注你的机器人的对话，并在 Kyllene 运行时将每条新回复通过 ntfy.sh 端到端加密发送到这台电脑。</string>
     <string name="settings_notifications_anywhere_desktop_detail">即使不在网关所在的网络中，也能收到机器人的消息，经 ntfy.sh 端到端加密传送。会在网关上安装 herald-push 插件。Kyllene 运行时可以接收消息。</string>
     <string name="settings_live_updates">实时更新</string>

@@ -25,6 +25,7 @@ import dev.hermeskotlin.core.chat.ComposeDraft
 import dev.hermeskotlin.core.chat.ControlAction
 import dev.hermeskotlin.core.chat.DraftStart
 import dev.hermeskotlin.core.chat.DraftStore
+import dev.hermeskotlin.core.chat.ConnectionRequest
 import dev.hermeskotlin.core.chat.InputRequest
 import dev.hermeskotlin.core.chat.SessionControl
 import dev.hermeskotlin.core.chat.TodoList
@@ -902,7 +903,7 @@ class ChatViewModel(
         val chat = session.value ?: return
         val target = target ?: return
         val pause = (settings.settings.value ?: AppSettings()).voicePause
-        voice.startChat(chat, target.gateway.gatewayUrl, target.profile, pause.millis, ringback = ringback)
+        voice.startChat(chat, target.gateway.gatewayUrl, target.profile, pause.millis, ringback = ringback, callName = target.bot?.label)
     }
 
     /** Starts dictating into the composer, or finishes the dictation in progress. */
@@ -1822,6 +1823,11 @@ class ChatViewModel(
     override fun stopSubagent(subagentId: String) {
         val chat = session.value ?: return
         viewModelScope.launch { chat.stopSubagent(subagentId) }
+    }
+
+    override fun answerConnection(request: ConnectionRequest, name: String?, allow: Boolean, values: Map<String, String>) {
+        val chat = session.value ?: return
+        viewModelScope.launch { chat.answerConnection(request, name, allow, values) }
     }
 
     override fun answer(request: InputRequest, result: JsonObject) {

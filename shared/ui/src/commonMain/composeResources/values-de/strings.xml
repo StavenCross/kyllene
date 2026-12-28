@@ -33,6 +33,8 @@
     <string name="settings_opaque_composer_detail">Zeigt einen deckenden Hintergrund hinter dem Eingabefeld im Chat, damit es leichter zu lesen ist.</string>
     <string name="settings_section_chat">Chat</string>
     <string name="settings_section_voice">Stimme</string>
+    <string name="settings_system_calling">Android-Anrufsteuerung</string>
+    <string name="settings_system_calling_detail">GPT-Live-Anrufe über Android Auto, Wear OS und Bluetooth-Headsets steuern.</string>
     <string name="settings_section_notifications">Benachrichtigungen</string>
     <string name="settings_section_phone">Telefon</string>
     <string name="settings_section_privacy">Privatsphäre</string>
@@ -60,6 +62,7 @@
     <string name="settings_pure_black_detail">Echt schwarze Hintergründe im Dunkelmodus, schont OLED-Displays.</string>
     <string name="settings_glow">Leuchten</string>
     <string name="settings_glow_detail">Sanftes farbiges Licht oben auf jedem Bildschirm und unter deinen Nachrichten und Buttons. Aus wirkt alles flach.</string>
+    <string name="settings_font_family">Schriftart</string>
     <string name="settings_text_size">Textgröße</string>
     <string name="settings_text_size_detail">Zusätzlich zur Schriftgröße deines Telefons.</string>
     <string name="text_size_small">Klein</string>
@@ -127,6 +130,7 @@
     <string name="settings_suggestions_install_row">Next Prompt auf dem Gateway installieren</string>
     <string name="settings_dictation">Diktat</string>
     <string name="settings_dictation_detail">Ein Mikro im Eingabefeld, um zu sprechen statt zu tippen. Aus bekommt der Modellname seinen Platz.</string>
+    <string name="settings_dictation_language">Diktiersprache</string>
     <string name="settings_dictate_with">Diktieren mit</string>
     <string name="settings_dictate_device">Die Spracherkennung des Telefons schreibt mit, während du sprichst. Ohne eine fällt es auf das Gateway zurück.</string>
     <string name="settings_dictate_gateway">Die Spracherkennung des Profils auf dem Gateway, sobald du aufhörst zu sprechen.</string>
@@ -172,7 +176,9 @@
     <string name="settings_vault">Gespeicherte Zugangsdaten</string>
     <string name="settings_vault_detail">Die Zugangsdaten, mit denen Hermes sich auf Websites anmeldet, im Tresor dieses Profils auf dem Gateway.</string>
     <string name="settings_app_lock">App-Sperre</string>
-    <string name="settings_app_lock_detail">Fragt nach Fingerabdruck, Gesicht oder Bildschirmsperre, wenn Kyllene öffnet und nach einer Minute weg. Versteckt Kyllene in den letzten Apps und blockiert Screenshots. Benachrichtigungs-Aktionen funktionieren weiter.</string>
+    <string name="settings_app_lock_detail">Fragt nach Fingerabdruck, Gesicht oder Bildschirmsperre, wenn Kyllene öffnet und nach einer Minute weg. Versteckt Kyllene in den letzten Apps. Benachrichtigungs-Aktionen funktionieren weiter.</string>
+    <string name="settings_allow_screenshots">Screenshots zulassen</string>
+    <string name="settings_allow_screenshots_detail">Deaktiviere diese Option, um Screenshots und Bildschirmaufnahmen auch ohne App-Sperre zu blockieren.</string>
     <string name="settings_app_lock_needs_screen_lock">Richte zuerst eine Bildschirmsperre in den Android-Einstellungen ein.</string>
     <string name="settings_switch_gateway">Gateway wechseln oder hinzufügen</string>
     <string name="settings_sign_out">Abmelden</string>
@@ -348,6 +354,10 @@
     <string name="managed_update_restart_title">Kyllene neu starten?</string>
     <string name="managed_update_restart_warning">Beende Anrufe und speichere deine Arbeit. Der Neustart schließt alle Fenster; ungespeicherte Änderungen und Anhänge können verloren gehen.</string>
     <string name="managed_update_restart_now">Jetzt neu starten</string>
+    <string name="voice_muted_by_android">Von Android stummgeschaltet</string>
+    <string name="voice_muted_in_kyllene">In Kyllene stummgeschaltet</string>
+    <string name="voice_error_system_activation">Android konnte den Anruf nicht aktivieren. Versuche es erneut.</string>
+    <string name="voice_error_system_pickup_timeout">Beim Verbinden des Anrufs ist die Zeit abgelaufen. Versuche es erneut.</string>
     <string name="plugin_notifications_what_desktop">Es beobachtet die Chats deiner Bots und schickt jede neue Antwort Ende-zu-Ende verschlüsselt über ntfy.sh an diesen Computer, solange Kyllene läuft.</string>
     <string name="settings_notifications_anywhere_desktop_detail">Erfahre von deinen Bots auch außerhalb des Netzes deines Gateways, Ende-zu-Ende verschlüsselt über ntfy.sh. Installiert das herald-push-Plugin auf dem Gateway. Empfängt Nachrichten, solange Kyllene läuft.</string>
     <string name="settings_live_updates">Live-Updates</string>
