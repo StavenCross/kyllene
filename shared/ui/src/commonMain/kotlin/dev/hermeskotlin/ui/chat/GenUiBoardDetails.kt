@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import dev.hermeskotlin.core.gateway.GatewayUrl
@@ -29,6 +30,7 @@ import dev.hermeskotlin.designsystem.components.ButtonSize
 import dev.hermeskotlin.designsystem.components.ButtonVariant
 import dev.hermeskotlin.designsystem.components.Spinner
 import dev.hermeskotlin.designsystem.components.plainTextClipEntry
+import dev.hermeskotlin.ui.isDesktop
 import dev.hermeskotlin.ui.resources.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
@@ -47,6 +49,7 @@ internal fun GenUiBoard(
     var active by remember { mutableStateOf(boardId) }
     var details by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
+    val focus = LocalFocusManager.current
     val previewKey = GenUiPreviewKey(messageKey, active)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (active != boardId) {
@@ -57,6 +60,8 @@ internal fun GenUiBoard(
             Button(
                 stringResource(Res.string.chat_genui_reload),
                 {
+                    // Removing a focused WebView can re-enter lazy layout during composition.
+                    if (!isDesktop) focus.clearFocus()
                     cache.remove(previewKey)
                     reload++
                 },
